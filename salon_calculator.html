@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="薬剤計算">
+<title>薬剤計算アプリ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN',sans-serif;background:#F1EFF8;min-height:100vh;padding:12px 12px 40px}
+.card{background:#fff;border-radius:20px;box-shadow:0 2px 16px rgba(0,0,0,.08);overflow:hidden;max-width:480px;margin:0 auto}
+.app-title{text-align:center;font-size:13px;font-weight:600;color:#888;padding:14px 0 0;letter-spacing:.05em}
+.tabs{display:flex;gap:4px;background:#F1EFF8;margin:10px 12px 0;border-radius:14px;padding:4px}
+.tab{flex:1;padding:10px 4px;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;background:transparent;color:#999;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .15s}
+.tab.on{background:#fff;color:#534AB7;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.body{padding:16px 16px 20px}
+.section-label{font-size:11px;font-weight:600;color:#aaa;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.big-input-wrap{display:flex;align-items:baseline;gap:6px;border-bottom:2px solid #CECBF6;padding-bottom:6px;margin-bottom:20px}
+.big-input{width:100%;font-size:48px;font-weight:700;color:#534AB7;border:none;background:transparent;outline:none}
+.big-unit{font-size:22px;color:#bbb;font-weight:600}
+.row{background:#F8F7FD;border-radius:14px;border:1px solid #E8E6F5;padding:11px 13px;margin-bottom:8px}
+.row-top{display:flex;align-items:center;gap:8px}
+.name-in{flex:1;font-size:15px;font-weight:600;color:#333;border:none;background:transparent;outline:none;min-width:0}
+.val-display{font-size:20px;font-weight:700;color:#534AB7;min-width:36px;text-align:right}
+.badge{font-size:12px;font-weight:700;padding:4px 9px;border-radius:7px;border:none;cursor:pointer}
+.badge-ratio{background:#EEEDFE;color:#3C3489}
+.badge-pct{background:#FAEEDA;color:#633806}
+.del-btn{background:none;border:none;cursor:pointer;color:#ccc;padding:4px;border-radius:8px;display:flex;align-items:center}
+.del-btn:active{color:#E24B4A}
+.slider-wrap{display:flex;align-items:center;gap:10px;margin-top:10px}
+.slider-wrap input[type=range]{flex:1;height:6px;accent-color:#534AB7;cursor:pointer}
+.slider-lbl{font-size:11px;color:#bbb;min-width:24px}
+.pct-num{width:52px;text-align:right;font-size:17px;font-weight:700;color:#333;border:none;border-bottom:1.5px solid #ddd;background:transparent;outline:none}
+.add-btn{width:100%;padding:12px;border:1.5px dashed #ccc;border-radius:14px;background:transparent;color:#aaa;font-size:14px;font-weight:600;cursor:pointer;margin:4px 0 20px;display:flex;align-items:center;justify-content:center;gap:6px}
+.add-btn:active{background:#F8F7FD}
+.result-panel{background:#534AB7;border-radius:18px;padding:16px}
+.rp-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.rp-title{font-size:11px;font-weight:600;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.08em}
+.rp-badge{font-size:11px;background:rgba(255,255,255,.15);color:rgba(255,255,255,.9);padding:4px 10px;border-radius:7px;font-weight:600}
+.rp-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.rp-row:last-child{border-bottom:none;padding-bottom:0}
+.rp-name{font-size:14px;color:rgba(255,255,255,.8);font-weight:600}
+.rp-sub{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px}
+.rp-g{font-size:36px;font-weight:700;color:#fff;line-height:1}
+.rp-gunit{font-size:13px;color:rgba(255,255,255,.4);margin-left:3px}
+.bar-wrap{height:3px;background:rgba(255,255,255,.12);border-radius:2px;width:90px;margin-top:6px}
+.bar{height:3px;border-radius:2px;background:rgba(255,255,255,.5)}
+.reset-btn{width:100%;margin-top:14px;padding:12px;border:1px solid #ddd;border-radius:12px;background:transparent;color:#999;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.reset-btn:active{background:#F8F7FD}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="app-title">薬剤計算</div>
+  <div class="tabs">
+    <button class="tab on" id="t1" onclick="switchMode('add')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
+      添加(%)計算
+    </button>
+    <button class="tab" id="t2" onclick="switchMode('ratio')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      比率分割
+    </button>
+  </div>
+
+  <!-- 添加モード -->
+  <div class="body" id="add-mode">
+    <div class="section-label">ベース薬剤の量</div>
+    <div class="big-input-wrap">
+      <input class="big-input" type="number" inputmode="decimal" id="base-g" value="100" oninput="renderAdd()">
+      <span class="big-unit">g</span>
+    </div>
+    <div id="add-rows"></div>
+    <button class="add-btn" onclick="addAddRow()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      添加剤を追加
+    </button>
+    <div class="result-panel">
+      <div class="rp-header">
+        <span class="rp-title">計量チャート</span>
+        <span class="rp-badge" id="add-total-badge">合計 —g</span>
+      </div>
+      <div id="add-results"></div>
+    </div>
+    <button class="reset-btn" onclick="resetAdd()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      リセット
+    </button>
+  </div>
+
+  <!-- 比率モード -->
+  <div class="body" id="ratio-mode" style="display:none">
+    <div class="section-label">作りたい総量</div>
+    <div class="big-input-wrap">
+      <input class="big-input" type="number" inputmode="decimal" id="total-g" value="100" oninput="updateRatioResults()">
+      <span class="big-unit">g</span>
+    </div>
+    <div id="ratio-rows"></div>
+    <button class="add-btn" onclick="addRatioRow()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      薬剤を追加
+    </button>
+    <div class="result-panel">
+      <div class="rp-header">
+        <span class="rp-title">計量チャート</span>
+        <span class="rp-badge" id="ratio-total-badge">合計 100g</span>
+      </div>
+      <div id="ratio-results"></div>
+    </div>
+    <button class="reset-btn" onclick="resetRatio()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      リセット
+    </button>
+  </div>
+</div>
+
+<script>
+var mode='add', nid=20;
+var addRows=[{id:1,name:'添加剤A',pct:10},{id:2,name:'添加剤B',pct:5}];
+var ratioRows=[{id:1,name:'薬剤A',val:1,isPct:false},{id:2,name:'薬剤B',val:1,isPct:false},{id:3,name:'薬剤C',val:10,isPct:true}];
+var addLabels=['A','B','C','D','E','F','G','H'];
+var rLabels=['A','B','C','D','E','F','G','H'];
+
+function switchMode(m){
+  mode=m;
+  document.getElementById('t1').className='tab'+(m==='add'?' on':'');
+  document.getElementById('t2').className='tab'+(m==='ratio'?' on':'');
+  document.getElementById('add-mode').style.display=m==='add'?'':'none';
+  document.getElementById('ratio-mode').style.display=m==='ratio'?'':'none';
+}
+
+function fmtVal(v){return v===Math.floor(v)?String(v):v.toFixed(1);}
+
+function sliderToRatio(s){var n=parseInt(s);return n<=30?Math.round(n/10*2)/2:3+(n-30);}
+function ratioToSlider(v){return v<=3?Math.round(v*10):30+(v-3);}
+
+function onRatioSlide(idx,sv){
+  var v=sliderToRatio(sv);
+  ratioRows[idx].val=v;
+  var el=document.getElementById('vd-'+ratioRows[idx].id);
+  if(el)el.textContent=fmtVal(v);
+  updateRatioResults();
+}
+function onPctSlide(idx,sv){
+  var v=parseInt(sv);
+  ratioRows[idx].val=v;
+  var el=document.getElementById('vd-'+ratioRows[idx].id);
+  if(el)el.textContent=v;
+  updateRatioResults();
+}
+
+function addAddRow(){var l=addLabels[addRows.length]||String(addRows.length+1);addRows.push({id:nid++,name:'添加剤'+l,pct:5});renderAdd();}
+function removeAdd(id){addRows=addRows.filter(function(r){return r.id!==id});renderAdd();}
+function addRatioRow(){var l=rLabels[ratioRows.length]||String(ratioRows.length+1);ratioRows.push({id:nid++,name:'薬剤'+l,val:1,isPct:false});renderRatio();}
+function removeRatio(id){if(ratioRows.length>1){ratioRows=ratioRows.filter(function(r){return r.id!==id});renderRatio();}}
+function togglePct(id){
+  var r=ratioRows.find(function(x){return x.id===id});
+  if(r){r.isPct=!r.isPct;r.val=r.isPct?10:1;renderRatio();}
+}
+
+function renderAdd(){
+  document.getElementById('add-rows').innerHTML=addRows.map(function(row,i){
+    return '<div class="row"><div class="row-top">'+
+      '<input class="name-in" type="text" value="'+row.name+'" oninput="addRows['+i+'].name=this.value;updateAddResults()">'+
+      '<input class="pct-num" type="number" inputmode="decimal" value="'+row.pct+'" oninput="addRows['+i+'].pct=parseFloat(this.value)||0;updateAddResults()">'+
+      '<span class="badge badge-pct">%</span>'+
+      '<button class="del-btn" onclick="removeAdd('+row.id+')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>'+
+    '</div></div>';
+  }).join('');
+  updateAddResults();
+}
+
+function updateAddResults(){
+  var base=parseFloat(document.getElementById('base-g').value)||0;
+  var rows=addRows.map(function(r){return{name:r.name,g:Math.round(base*r.pct/100*10)/10,pct:r.pct};});
+  var total=Math.round((base+rows.reduce(function(s,r){return s+r.g},0))*10)/10;
+  document.getElementById('add-total-badge').textContent='合計 '+total+'g';
+  var all=[{name:'ベース薬剤',g:base,pct:null}].concat(rows);
+  var maxG=Math.max.apply(null,all.map(function(r){return r.g}));
+  document.getElementById('add-results').innerHTML=all.map(function(r){
+    return '<div class="rp-row"><div>'+
+      '<div class="rp-name">'+r.name+'</div>'+
+      (r.pct!==null?'<div class="rp-sub">ベースの '+r.pct+'%</div>':'')+
+      '<div class="bar-wrap"><div class="bar" style="width:'+Math.round(r.g/maxG*100)+'%"></div></div>'+
+    '</div><div style="text-align:right"><span class="rp-g">'+r.g.toFixed(1)+'</span><span class="rp-gunit">g</span></div></div>';
+  }).join('');
+}
+
+function renderRatio(){
+  document.getElementById('ratio-rows').innerHTML=ratioRows.map(function(row,i){
+    var isPct=row.isPct;
+    var sv=isPct?row.val:ratioToSlider(row.val);
+    return '<div class="row"><div class="row-top">'+
+      '<input class="name-in" type="text" value="'+row.name+'" oninput="ratioRows['+i+'].name=this.value;updateRatioResults()">'+
+      '<span class="val-display" id="vd-'+row.id+'">'+(isPct?row.val:fmtVal(row.val))+'</span>'+
+      '<button class="badge '+(isPct?'badge-pct':'badge-ratio')+'" onclick="togglePct('+row.id+')">'+(isPct?'%':'比')+'</button>'+
+      '<button class="del-btn" onclick="removeRatio('+row.id+')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>'+
+    '</div>'+
+    '<div class="slider-wrap">'+
+      '<span class="slider-lbl">'+(isPct?'1%':'0.5')+'</span>'+
+      '<input type="range" min="'+(isPct?1:5)+'" max="'+(isPct?50:50)+'" step="1" value="'+Math.round(sv)+'" oninput="'+(isPct?'onPctSlide':'onRatioSlide')+'('+i+',this.value)">'+
+      '<span class="slider-lbl" style="text-align:right">'+(isPct?'50%':'20')+'</span>'+
+    '</div></div>';
+  }).join('');
+  updateRatioResults();
+}
+
+function calcRatioWeights(){
+  var total=parseFloat(document.getElementById('total-g').value)||0;
+  var pct=ratioRows.filter(function(r){return r.isPct});
+  var base=ratioRows.filter(function(r){return !r.isPct});
+  var sumPct=pct.reduce(function(s,r){return s+r.val/100},0);
+  var baseTotal=total/(1+sumPct);
+  var sumBase=base.reduce(function(s,r){return s+r.val},0);
+  var w=ratioRows.map(function(r){
+    return{name:r.name,val:r.val,isPct:r.isPct,w:r.isPct?baseTotal*(r.val/100):(sumBase>0?baseTotal*(r.val/sumBase):0)};
+  });
+  var diff=total-w.reduce(function(s,r){return s+r.w},0);
+  if(Math.abs(diff)>0.001&&w.length>0)w[0].w+=diff;
+  return w;
+}
+
+function updateRatioResults(){
+  var total=parseFloat(document.getElementById('total-g').value)||0;
+  document.getElementById('ratio-total-badge').textContent='合計 '+total+'g';
+  var weights=calcRatioWeights();
+  var maxW=Math.max.apply(null,weights.map(function(r){return r.w}));
+  var baseItems=weights.filter(function(r){return !r.isPct});
+  var sumBase=baseItems.reduce(function(s,r){return s+r.val},0);
+  document.getElementById('ratio-results').innerHTML=weights.map(function(r){
+    var sub=r.isPct?'比率薬剤合計の '+r.val+'%':(sumBase>0?'比率 '+fmtVal(r.val)+'/'+fmtVal(sumBase):'');
+    return '<div class="rp-row"><div>'+
+      '<div class="rp-name">'+r.name+'</div>'+
+      '<div class="rp-sub">'+sub+'</div>'+
+      '<div class="bar-wrap"><div class="bar" style="width:'+Math.round(r.w/maxW*100)+'%"></div></div>'+
+    '</div><div style="text-align:right"><span class="rp-g">'+(Math.round(r.w*10)/10).toFixed(1)+'</span><span class="rp-gunit">g</span></div></div>';
+  }).join('');
+}
+
+function resetAdd(){addRows=[{id:1,name:'添加剤A',pct:10},{id:2,name:'添加剤B',pct:5}];document.getElementById('base-g').value=100;renderAdd();}
+function resetRatio(){ratioRows=[{id:1,name:'薬剤A',val:1,isPct:false},{id:2,name:'薬剤B',val:1,isPct:false},{id:3,name:'薬剤C',val:10,isPct:true}];document.getElementById('total-g').value=100;renderRatio();}
+
+renderAdd();
+renderRatio();
+</script>
+</body>
+</html>
